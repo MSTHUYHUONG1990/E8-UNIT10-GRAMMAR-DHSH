@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Tiếng Anh 8 - Đại từ & Tính từ sở hữu</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: linear-gradient(120deg,#667eea,#764ba2);
+    color: #333;
+}
+.container {
+    max-width: 950px;
+    margin: 20px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+h2, h3 { text-align: center; }
+
+input {
+    padding: 10px;
+    margin: 5px;
+    width: 45%;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 10px 5px;
+    border: none;
+    background: #5a67d8;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:hover { background: #434190; }
+
+.question { margin: 15px 0; }
+
+.correct { color: green; }
+.wrong { color: red; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+@media(max-width:600px){
+    input{width:100%;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+    <h2>TRẮC NGHIỆM TIẾNG ANH 8</h2>
+    <h3>ĐẠI TỪ SỞ HỮU & TÍNH TỪ SỞ HỮU</h3>
+    <input type="text" id="name" placeholder="Họ tên">
+    <input type="text" id="class" placeholder="Lớp"><br>
+    <button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quizScreen" style="display:none;"></div>
+<div class="container" id="resultScreen" style="display:none;"></div>
+
+<div class="container">
+    <h3>Bảng tổng hợp kết quả</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th><th>Họ tên</th><th>Lớp</th>
+                <th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+    <button onclick="clearData()">Xóa bảng</button>
+</div>
+
+<script>
+
+const questions = [
+{q:"This is ___ book.", a:["I","me","my","mine"], c:2},
+{q:"The book is ___.", a:["I","my","mine","me"], c:2},
+{q:"That is ___ house.", a:["she","her","hers","herself"], c:1},
+{q:"This pen is ___.", a:["her","hers","she","herself"], c:1},
+{q:"___ name is Tom.", a:["He","His","Him","Himself"], c:1},
+{q:"This is ___ bag.", a:["we","our","ours","us"], c:1},
+{q:"The bag is ___.", a:["our","ours","we","us"], c:1},
+{q:"___ car is new.", a:["They","Them","Their","Theirs"], c:2},
+{q:"The car is ___.", a:["they","their","theirs","them"], c:2},
+{q:"___ school is big.", a:["I","Me","My","Mine"], c:2},
+
+{q:"This is not my book. It is ___.", a:["him","his","he","himself"], c:1},
+{q:"That bike is ___.", a:["she","her","hers","herself"], c:2},
+{q:"This is ___ teacher.", a:["we","our","ours","us"], c:1},
+{q:"The house is ___.", a:["their","theirs","they","them"], c:1},
+{q:"Is this ___ pen?", a:["you","your","yours","yourself"], c:1},
+{q:"This pen is ___.", a:["you","your","yours","yourself"], c:2},
+{q:"___ dog is very cute.", a:["I","My","Mine","Me"], c:1},
+{q:"That is ___ computer.", a:["he","him","his","himself"], c:2},
+{q:"The computer is ___.", a:["he","him","his","himself"], c:2},
+{q:"___ friends are nice.", a:["They","Them","Their","Theirs"], c:2},
+
+{q:"This is ___ room.", a:["she","her","hers","herself"], c:1},
+{q:"The room is ___.", a:["she","her","hers","herself"], c:2},
+{q:"___ house is near here.", a:["we","our","ours","us"], c:1},
+{q:"That house is ___.", a:["we","our","ours","us"], c:2},
+{q:"___ book is on the table.", a:["he","his","him","himself"], c:1},
+{q:"The book is ___.", a:["he","his","him","himself"], c:1},
+{q:"___ names are Lan and Hoa.", a:["They","Them","Their","Theirs"], c:2},
+{q:"These bags are ___.", a:["they","them","their","theirs"], c:3},
+{q:"___ house is large.", a:["I","Me","My","Mine"], c:2},
+{q:"The house is ___.", a:["I","me","my","mine"], c:3},
+
+{q:"___ teacher is kind.", a:["we","our","ours","us"], c:1},
+{q:"This classroom is ___.", a:["we","our","ours","us"], c:2},
+{q:"___ car is expensive.", a:["she","her","hers","herself"], c:1},
+{q:"That car is ___.", a:["she","her","hers","herself"], c:2},
+{q:"___ school is far.", a:["they","their","theirs","them"], c:1},
+{q:"The school is ___.", a:["they","their","theirs","them"], c:2},
+{q:"___ pen is blue.", a:["you","your","yours","yourself"], c:1},
+{q:"The pen is ___.", a:["you","your","yours","yourself"], c:2},
+{q:"___ house is small.", a:["he","him","his","himself"], c:2},
+{q:"The house is ___.", a:["he","him","his","himself"], c:2},
+
+{q:"___ book is interesting.", a:["I","my","mine","me"], c:1},
+{q:"The book is ___.", a:["I","my","mine","me"], c:2},
+{q:"___ dog is black.", a:["she","her","hers","herself"], c:1},
+{q:"The dog is ___.", a:["she","her","hers","herself"], c:2},
+{q:"___ classroom is clean.", a:["we","our","ours","us"], c:1},
+{q:"The classroom is ___.", a:["we","our","ours","us"], c:2},
+{q:"___ bike is new.", a:["they","their","theirs","them"], c:1},
+{q:"The bike is ___.", a:["they","their","theirs","them"], c:2},
+{q:"___ name is Nam.", a:["he","him","his","himself"], c:2},
+{q:"The name is ___.", a:["he","him","his","himself"], c:2}
+];
+
+function startQuiz(){
+    let name = document.getElementById("name").value;
+    let cls = document.getElementById("class").value;
+    if(!name || !cls){ alert("Nhập đầy đủ thông tin!"); return;}
+
+    document.getElementById("startScreen").style.display="none";
+    let quiz = document.getElementById("quizScreen");
+    quiz.style.display="block";
+
+    questions.forEach((q,i)=>{
+        let div = document.createElement("div");
+        div.className="question";
+        div.innerHTML = `<b>Câu ${i+1}: ${q.q}</b><br>` +
+        q.a.map((opt,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${opt}</label><br>`).join("");
+        quiz.appendChild(div);
+    });
+
+    quiz.innerHTML += `<button onclick="submitQuiz()">Nộp bài</button>`;
+}
+
+function submitQuiz(){
+    let correct=0;
+    let html="";
+
+    questions.forEach((q,i)=>{
+        let ans = document.querySelector(`input[name=q${i}]:checked`);
+        let user = ans ? Number(ans.value) : -1;
+        if(user===q.c) correct++;
+
+        html += `<p class="${user===q.c?'correct':'wrong'}">
+        Câu ${i+1}: ${user===q.c?'Đúng':'Sai'} (Đáp án: ${q.a[q.c]})
+        </p>`;
+    });
+
+    let score = (correct/50*10).toFixed(2);
+
+    document.getElementById("quizScreen").style.display="none";
+    let result = document.getElementById("resultScreen");
+    result.style.display="block";
+    result.innerHTML = `<h2>Kết quả</h2>
+    <p>Đúng: ${correct}/50</p>
+    <p>Điểm: ${score}</p>
+    ${html}
+    <button onclick="location.reload()">Làm lại</button>`;
+
+    saveResult(correct,score);
+}
+
+function saveResult(correct,score){
+    let data = JSON.parse(localStorage.getItem("quiz2")) || [];
+    data.push({
+        name: document.getElementById("name").value,
+        class: document.getElementById("class").value,
+        correct, score,
+        time: new Date().toLocaleString()
+    });
+    localStorage.setItem("quiz2",JSON.stringify(data));
+    loadTable();
+}
+
+function loadTable(){
+    let data = JSON.parse(localStorage.getItem("quiz2")) || [];
+    let tbody = document.getElementById("tableBody");
+    tbody.innerHTML="";
+    data.forEach((d,i)=>{
+        tbody.innerHTML += `<tr>
+        <td>${i+1}</td>
+        <td>${d.name}</td>
+        <td>${d.class}</td>
+        <td>${d.correct}</td>
+        <td>${d.score}</td>
+        <td>${d.time}</td>
+        </tr>`;
+    });
+}
+
+function clearData(){
+    localStorage.removeItem("quiz2");
+    loadTable();
+}
+
+loadTable();
+
+</script>
+
+</body>
+</html>
